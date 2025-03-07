@@ -1,18 +1,16 @@
 # GymBuddy Architecture Documentation
 
 ## Table of Contents
+
 1. [Introduction](#introduction)
 2. [Architecture Overview](#architecture-overview)
-3. [Application Package](#application-package)
-4. [Presentation Layer](#presentation-layer)
-5. [Business Logic Layer](#business-logic-layer)
-6. [Persistence Layer](#persistence-layer)
-7. [Domain Objects](#domain-objects)
-8. [Testing Architecture](#testing-architecture)
-9. [Data Flow](#data-flow)
-10. [Key Design Patterns](#key-design-patterns)
-
-> **Note:** You can also view this architecture as a diagram in the [architecture.svg](architecture.svg) file.
+3. [Presentation Layer](#presentation-layer)
+4. [Business Logic Layer](#business-logic-layer)
+5. [Persistence Layer](#persistence-layer)
+6. [Domain Objects](#domain-objects)
+7. [Testing Architecture](#testing-architecture)
+8. [Data Flow](#data-flow)
+9. [Key Design Patterns](#key-design-patterns)
 
 ## Introduction
 
@@ -24,40 +22,17 @@ GymBuddy follows a layered architecture pattern with clear separation of concern
 
 ```mermaid
 graph TD
-    ApplicationLayer --> PresentationLayer
     PresentationLayer --> LogicLayer
     LogicLayer --> PersistenceLayer
     PersistenceLayer --> DomainObjects
 ```
 
 Each layer has specific responsibilities:
-- **Application Layer**: Global configuration and initialization
+
 - **Presentation Layer**: User interface components
 - **Business Logic Layer**: Application business rules
 - **Persistence Layer**: Data storage and retrieval
 - **Domain Objects**: Core data models shared across layers
-
-## Application Package
-
-The Application package manages application-wide configuration and initialization.
-
-### Components
-
-- **GymBuddyApplication**: Android Application class that serves as the entry point
-  - Initializes components before any activities start
-  - Configures global state and services
-
-- **GlobalConfig**: Singleton that manages application-wide settings
-  - Stores the database file path
-  - Provides configuration to other components
-  - Example methods: `setDbPath()`, `getDbPath()`
-
-### Initialization Flow
-
-1. `GymBuddyApplication` is created when the app launches
-2. Base configuration is initialized
-3. `MainActivity` calls `GlobalConfig.setDbPath()` to configure database location
-4. Other components access configuration via `GlobalConfig.getInstance()`
 
 ## Presentation Layer
 
@@ -66,24 +41,105 @@ The Presentation layer contains UI components that users interact with.
 ### Components
 
 - **Activities**
-  - `MainActivity`: The entry point activity
-  - `WorkoutBuilderActivity`: Interface for creating/editing workout profiles
-  - `WorkoutLogActivity`: Shows workout history and logs
+
   - `BaseActivity`: Common functionality shared by all activities
 
+    - Handles database initialization
+    - Manages bottom navigation
+    - Implements activity navigation logic
+
+  - `MainActivity`: The entry point activity
+
+    - Displays list of workout profiles
+    - Initializes the HSQLDBHelper database connection
+    - Entry point for application navigation
+
+  - `WorkoutBuilderActivity`: Interface for creating/editing workout profiles
+
+    - Creates new workout routines with exercises
+    - Allows users to configure exercise details
+    - Saves workout profiles to the database
+
+  - `WorkoutLogActivity`: Shows workout history and logs
+
+    - Displays list of completed workout sessions
+    - Provides search functionality for workout logs
+    - Links to detailed workout session views
+
+  - `WorkoutLogDetailActivity`: Shows details of a specific workout session
+
+    - Displays date, duration, and exercises performed
+    - Shows performance metrics for each exercise
+    - Visualizes workout data
+
+  - `ExerciseListActivity`: Displays available exercises
+
+    - Shows searchable list of all exercises
+    - Allows selection of exercises for workout routines
+    - Provides links to detailed exercise information
+
+  - `ExerciseDetailActivity`: Shows detailed information about an exercise
+    - Displays exercise instructions and images
+    - Shows proper form and technique
+    - Lists exercise tags and categories
+
 - **Fragments**
-  - Dialog fragments for exercise selection, workout configuration
-  - List fragments for displaying exercises and workout profiles
+
+  - `AddExerciseDialogFragment`: Dialog for adding exercises to workouts
+    - Allows users to configure sets, reps, weight, or duration
+    - Adapts UI based on exercise type (time-based or weight-based)
+    - Validates input using InputValidator
+    - Returns configured WorkoutItem to parent activity
 
 - **Adapters**
+
   - `ExerciseAdapter`: Binds exercise data to RecyclerView
-  - `WorkoutProfileAdapter`: Displays workout profiles
-  - `WorkoutSessionAdapter`: Shows workout history
+
+    - Displays exercise names, images, and tags
+    - Implements clickable interface for selecting exercises
+    - Creates and populates tag chips with appropriate styling
+    - Supports filtering and search operations
+    - Handles "View More" functionality for exercise details
+
+  - `WorkoutProfileAdapter`: Displays workout profiles in list form
+
+    - Shows workout name and exercise count
+    - Renders profile data in card-based layout
+    - Formats details text using locale settings
+    - Used in MainActivity for profile selection
+
+  - `WorkoutItemAdapter`: Shows configured exercises within a workout
+
+    - Displays different layouts based on exercise type (time-based vs rep-based)
+    - Shows sets, reps, weight for standard exercises
+    - Shows duration for time-based exercises
+    - Used in workout building and editing screens
+
+  - `WorkoutLogAdapter`: Presents workout session history
+    - Displays date, duration, and profile name for completed workouts
+    - Implements click listener for workout log detail navigation
+    - Supports dynamic data updates via notifyItemRangeChanged
+    - Provides a setWorkoutSessions method for refreshing data
 
 - **Presentation Utilities**
-  - UI helper classes
-  - Custom views
-  - Animation utilities
+
+  - `AssetLoader`: Handles loading assets from application resources
+
+    - Provides methods to load images from assets directory
+    - Abstracts away input stream handling and error management
+    - Returns Bitmap objects for use in UI components
+
+  - `DSOBundler`: Data Structure Object bundling utility
+
+    - Converts domain objects to/from Android Bundle objects
+    - `bundleWorkoutItem()`: Serializes WorkoutItem to Bundle
+    - `unbundleWorkoutItem()`: Deserializes Bundle to WorkoutItem
+    - Facilitates data transfer between fragments and activities
+    - Handles different data types based on exercise properties
+
+  - `InputValidator`: Validates user inputs
+    - Ensures exercise parameters (reps, sets, etc.) are valid
+    - Provides feedback for UI error messages
 
 ### Responsibilities
 
@@ -91,6 +147,7 @@ The Presentation layer contains UI components that users interact with.
 - Capture user input
 - Delegate business operations to Logic layer
 - Handle UI state and transitions
+- Initialize database connection (in MainActivity)
 
 ## Business Logic Layer
 
@@ -99,16 +156,34 @@ The Logic layer contains the core application logic and business rules.
 ### Components
 
 - **Managers**
+
   - `ExerciseManager`: Handles operations related to exercises
+
+    - Retrieves and filters exercise data
+    - Provides search functionality
+    - Acts as intermediary between UI and persistence
+
   - `WorkoutManager`: Manages workout profiles and routines
+
+    - Creates and modifies workout profiles
+    - Validates workout configurations
+    - Stores and retrieves workout data
+
   - `WorkoutSessionManager`: Tracks workout sessions and history
+    - Records workout completion data
+    - Retrieves historical workout information
+    - Provides statistics and reporting functionality
 
 - **Validators**
+
   - Input validation logic
   - Business rule enforcement
 
 - **Logic Exceptions**
-  - Custom exceptions for business rule violations
+  - `InvalidRepsException`: Thrown when rep count is invalid
+  - `InvalidSetsException`: Thrown when set count is invalid
+  - `InvalidTimeException`: Thrown when duration is invalid
+  - `InvalidWeightException`: Thrown when weight value is invalid
 
 ### Responsibilities
 
@@ -124,22 +199,28 @@ The Persistence layer handles data storage and retrieval.
 ### Components
 
 - **PersistenceManager**
+
   - Factory that creates appropriate database implementations
   - Switches between production and test implementations
   - Example methods: `getWorkoutDB()`, `getExerciseDB()`
 
 - **Database Interfaces**
+
   - `IExerciseDB`: Contract for exercise data operations
   - `IWorkoutDB`: Contract for workout profile operations
   - `IWorkoutSessionDB`: Contract for workout session history
 
 - **HSQLDB Implementations**
+
   - `HSQLDBHelper`: Manages database connections and initialization
+    - Initialized by MainActivity during application startup
+    - Provides database connection to other components
   - `ExerciseHSQLDB`: Implements `IExerciseDB` using HSQLDB
   - `WorkoutHSQLDB`: Implements `IWorkoutDB` using HSQLDB
   - `WorkoutSessionHSQLDB`: Implements `IWorkoutSessionDB` using HSQLDB
 
 - **Stub Implementations**
+
   - In-memory implementations for testing
   - `ExerciseStub`, `WorkoutStub`, `WorkoutSessionStub`
 
@@ -148,8 +229,8 @@ The Persistence layer handles data storage and retrieval.
 
 ### Database Connection Flow
 
-1. `HSQLDBHelper` calls `GlobalConfig.getDbPath()` to get database location
-2. `HSQLDBHelper` initializes the connection based on this path
+1. `MainActivity` initializes the database by calling `HSQLDBHelper.getInstance(context).connect()`
+2. `HSQLDBHelper` establishes the connection to the database
 3. DAO classes (`ExerciseHSQLDB`, etc.) use `HSQLDBHelper.getConnection()`
 4. `PersistenceManager` returns appropriate implementation based on `forProduction` flag
 
@@ -160,22 +241,28 @@ Domain objects represent the core data models used throughout the application.
 ### Key Classes
 
 - **Exercise**: Represents a physical exercise
+
   - Properties: id, name, instructions, image path, tags, time-based flag, weight flag
   - Used by managers, database layers, and UI components
 
 - **Tag**: Categorizes exercises
+
   - Properties: type, name, text color, background color
+  - Used to filter and group exercises
 
 - **WorkoutProfile**: Represents a workout routine configuration
+
   - Properties: id, name, icon path, list of workout items
   - Contains methods to manage workout items
 
 - **WorkoutItem**: A specific exercise configuration within a workout
+
   - Properties: exercise, sets, reps, weight, duration
   - Different constructors for time-based vs. rep-based exercises
 
 - **WorkoutSession**: Records a completed workout
   - Properties: id, start time, end time, profile id, list of performed items
+  - Stores actual workout performance data
 
 ## Testing Architecture
 
@@ -184,23 +271,27 @@ The testing structure ensures code quality and proper functionality.
 ### Test Organization
 
 - **Test Suites**
+
   - `AllTests`: Runs all unit tests
   - `IntegrationTestSuite`: Runs integration tests with database setup
 
 - **Unit Tests**
+
   - Test individual components in isolation
   - Use stub implementations for external dependencies
   - Fast execution, no database required
 
 - **Integration Tests**
+
   - Test interactions between components
   - Use in-memory database
   - All extend `IntegrationTestBase` for common setup
 
 - **Test Utilities**
   - `TestUtils`: Helper methods for test setup/teardown
-  - Mocks for Android components like Context
-  - In-memory database initialization
+    - Creates mock Android Context for testing
+    - Sets up in-memory database for integration tests
+    - Provides helper methods for creating test objects
 
 ### Integration Test Flow
 
@@ -222,7 +313,7 @@ The testing structure ensures code quality and proper functionality.
 
 ### User Views Exercise List
 
-1. `ExerciseListFragment` calls `ExerciseManager.getAll()`
+1. `ExerciseListActivity` calls `ExerciseManager.getAll()`
 2. `ExerciseManager` calls `PersistenceManager.getExerciseDB().getAll()`
 3. `ExerciseHSQLDB` queries database and returns `List<Exercise>`
 4. `ExerciseManager` applies any business logic to the results
@@ -231,26 +322,27 @@ The testing structure ensures code quality and proper functionality.
 ## Key Design Patterns
 
 ### Singleton Pattern
-- Used for `GlobalConfig` and `HSQLDBHelper` to ensure one instance
-- Manages shared resources like database connections
+
+- Used for `HSQLDBHelper` to ensure one database connection instance
+- Manages shared resources efficiently
 
 ### Factory Pattern
+
 - `PersistenceManager` acts as a factory creating database implementations
 - Allows switching between production and test implementations
 
 ### Strategy Pattern
+
 - Different database strategies (HSQLDB vs Stubs) can be used interchangeably
 - Enables testing without actual database dependencies
 
 ### Repository Pattern
+
 - DAO classes abstract data access details
 - Provides clean interfaces for business logic to use
 
-### Observer Pattern
-- UI components observe changes in data
-- LiveData or similar mechanism updates UI when data changes
-
 ### Template Method Pattern
+
 - `IntegrationTestBase` defines common test setup
 - Specific test classes implement test-specific behaviors
 
@@ -258,114 +350,195 @@ The testing structure ensures code quality and proper functionality.
 
 ```mermaid
 graph TD
-    %% APPLICATION PACKAGE
-    subgraph application ["Application Package"]
-        app_class[GymBuddyApplication]
-        global_config[GlobalConfig]
-    end
-    
     %% PRESENTATION LAYER
     subgraph presentation ["Presentation Layer"]
-        activities[Activities]
-        fragments[Fragments]
-        adapters[Adapters]
-        util_p[Presentation Utilities]
+        subgraph activities ["Activities"]
+            base_act[BaseActivity]
+            main_act[MainActivity]
+            workout_builder[WorkoutBuilderActivity]
+            workout_log[WorkoutLogActivity]
+            workout_detail[WorkoutLogDetailActivity]
+            exercise_list[ExerciseListActivity]
+            exercise_detail[ExerciseDetailActivity]
+
+            base_act -->|extends| main_act
+            base_act -->|extends| workout_builder
+            base_act -->|extends| workout_log
+            base_act -->|extends| exercise_list
+            workout_log -->|navigates to| workout_detail
+            exercise_list -->|navigates to| exercise_detail
+        end
+
+        subgraph fragments ["Fragments"]
+            add_exercise[AddExerciseDialogFragment]
+
+            workout_builder -->|hosts| add_exercise
+        end
+
+        subgraph adapters ["Adapters"]
+            exercise_adapter[ExerciseAdapter]
+            profile_adapter[WorkoutProfileAdapter]
+            item_adapter[WorkoutItemAdapter]
+            log_adapter[WorkoutLogAdapter]
+
+            main_act -->|uses| profile_adapter
+            exercise_list -->|uses| exercise_adapter
+        end
+
+        subgraph utils ["Presentation Utilities"]
+            asset_loader[AssetLoader]
+            dso_bundler[DSOBundler]
+            input_validator[InputValidator]
+
+            add_exercise -->|validates with| input_validator
+            exercise_adapter -->|loads images with| asset_loader
+            add_exercise -->|bundles data with| dso_bundler
+        end
     end
-    
+
     %% LOGIC LAYER
     subgraph logic ["Business Logic Layer"]
-        managers[Managers]
-        validator[Input Validator]
-        exceptions_l[Logic Exceptions]
+        subgraph managers ["Managers"]
+            exercise_mgr[ExerciseManager]
+            workout_mgr[WorkoutManager]
+            session_mgr[WorkoutSessionManager]
+        end
+
+        subgraph validators ["Validators"]
+            business_validator[Business Validators]
+        end
+
+        subgraph logic_exceptions ["Logic Exceptions"]
+            validation_exception[Validation Exceptions]
+            invalid_reps[InvalidRepsException]
+            invalid_sets[InvalidSetsException]
+            invalid_time[InvalidTimeException]
+            invalid_weight[InvalidWeightException]
+        end
+
+        managers -->|throws| logic_exceptions
+        managers -->|uses| validators
     end
-    
+
     %% PERSISTENCE LAYER
     subgraph persistence ["Persistence Layer"]
-        interfaces[DB Interfaces]
-        hsqldb[HSQLDB Implementations]
-        stubs[Stub Implementations]
-        exceptions_p[Persistence Exceptions]
-        persistence_manager[Persistence Manager]
+        persistence_mgr[PersistenceManager]
+
+        subgraph interfaces ["Database Interfaces"]
+            exercise_db[IExerciseDB]
+            workout_db[IWorkoutDB]
+            session_db[IWorkoutSessionDB]
+        end
+
+        subgraph hsqldb_impl ["HSQLDB Implementations"]
+            db_helper[HSQLDBHelper]
+            exercise_hsql[ExerciseHSQLDB]
+            workout_hsql[WorkoutHSQLDB]
+            session_hsql[WorkoutSessionHSQLDB]
+
+            db_helper -->|provides connection to| exercise_hsql
+            db_helper -->|provides connection to| workout_hsql
+            db_helper -->|provides connection to| session_hsql
+            main_act -->|initializes| db_helper
+        end
+
+        subgraph stubs ["Stub Implementations"]
+            exercise_stub[ExerciseStub]
+            workout_stub[WorkoutStub]
+            session_stub[WorkoutSessionStub]
+        end
+
+        subgraph db_exceptions ["Persistence Exceptions"]
+            db_exception[DBException]
+        end
+
+        persistence_mgr -->|creates| interfaces
+        exercise_db -.->|implemented by| exercise_hsql
+        exercise_db -.->|implemented by| exercise_stub
+        workout_db -.->|implemented by| workout_hsql
+        workout_db -.->|implemented by| workout_stub
+        session_db -.->|implemented by| session_hsql
+        session_db -.->|implemented by| session_stub
+
+        hsqldb_impl -->|throws| db_exceptions
     end
-    
-    %% OBJECTS/DOMAIN LAYER
+
+    %% DOMAIN OBJECTS
     subgraph domain ["Domain Objects"]
-        exercise[Exercise]
+        exercise_obj[Exercise]
+        tag_obj[Tag]
         workout_profile[WorkoutProfile]
         workout_item[WorkoutItem]
         workout_session[WorkoutSession]
-        tag[Tag]
+
+        exercise_obj -->|has many| tag_obj
+        workout_profile -->|contains| workout_item
+        workout_item -->|references| exercise_obj
+        workout_session -->|contains| workout_item
+        workout_session -->|references| workout_profile
     end
-    
+
     %% TESTING LAYER
-    subgraph testing ["Testing"]
-        test_suites[Test Suites]
-        integration_tests[Integration Tests]
-        unit_tests[Unit Tests]
-        test_utils[Test Utilities]
+    subgraph testing ["Testing Architecture"]
+        subgraph test_suites ["Test Suites"]
+            all_tests[AllTests]
+            integration_suite[IntegrationTestSuite]
+        end
+
+        subgraph integration_tests ["Integration Tests"]
+            exercise_mgr_int[ExerciseManagerIntegrationTest]
+            workout_mgr_int[WorkoutManagerIntegrationTest]
+            session_mgr_int[WorkoutSessionManagerIntegrationTest]
+
+            integration_base[IntegrationTestBase]
+            integration_base -.->|extended by| exercise_mgr_int
+            integration_base -.->|extended by| workout_mgr_int
+            integration_base -.->|extended by| session_mgr_int
+        end
+
+        subgraph unit_tests ["Unit Tests"]
+            domain_tests[Domain Object Tests]
+            manager_tests[Manager Tests]
+        end
+
+        subgraph test_utils ["Test Utilities"]
+            test_utils_class[TestUtils]
+        end
+
+        integration_suite -->|runs| integration_tests
+        all_tests -->|runs| unit_tests
+        integration_tests -->|uses| test_utils_class
     end
-    
-    %% RELATIONSHIPS - APPLICATION LEVEL
-    app_class -->|initializes| global_config
-    app_class -->|initializes| persistence_manager
-    global_config -->|provides db path to| hsqldb
-    
-    %% RELATIONSHIPS - ACTIVITY TO CONFIG
-    act_main[MainActivity] -->|sets db path on| global_config
-    
-    %% OTHER RELATIONSHIPS
-    activities -->|uses| adapters
-    activities -->|uses| managers
-    fragments -->|uses| adapters
-    adapters -->|displays| domain
-    
-    managers -->|validates| validator
-    managers -->|accesses| persistence_manager
-    managers -->|manages| domain
-    managers -->|throws| exceptions_l
-    
-    persistence_manager -->|creates| interfaces
-    persistence_manager -->|creates| hsqldb
-    persistence_manager -->|creates| stubs
-    
-    interfaces -.->|implemented by| hsqldb
-    interfaces -.->|implemented by| stubs
-    
-    hsqldb -->|throws| exceptions_p
-    stubs -->|throws| exceptions_p
-    hsqldb -->|manipulates| domain
-    stubs -->|manipulates| domain
-    
-    db_helper[HSQLDBHelper] -->|gets db path from| global_config
-    
-    unit_tests -->|tests| domain
-    unit_tests -->|tests| managers
+
+    %% CROSS-LAYER RELATIONSHIPS
+    activities -->|use| managers
+    fragments -->|use| managers
+
+    managers -->|use| persistence_mgr
+    exercise_mgr -->|accesses| exercise_db
+    workout_mgr -->|accesses| workout_db
+    session_mgr -->|accesses| session_db
+
+    persistence_mgr -->|toggles| forProduction[Production vs Test Mode]
+    forProduction -->|true| hsqldb_impl
+    forProduction -->|false| stubs
+
+    exercise_adapter -->|displays| exercise_obj
+    profile_adapter -->|displays| workout_profile
+    item_adapter -->|displays| workout_item
+    log_adapter -->|displays| workout_session
+
+    %% TEST RELATIONSHIPS
     integration_tests -->|tests| managers
-    integration_tests -->|uses| test_utils
-    test_suites -->|runs| unit_tests
-    test_suites -->|runs| integration_tests
-    
-    %% SPECIFIC COMPONENTS
-    activities -->|contains| act_main
-    activities -->|contains| act_workout[WorkoutBuilderActivity]
-    activities -->|contains| act_log[WorkoutLogActivity]
-    activities -->|contains| act_base[BaseActivity]
-    
-    managers -->|contains| mgr_exercise[ExerciseManager]
-    managers -->|contains| mgr_workout[WorkoutManager]
-    managers -->|contains| mgr_session[WorkoutSessionManager]
-    
-    interfaces -->|contains| iface_exercise[IExerciseDB]
-    interfaces -->|contains| iface_workout[IWorkoutDB]
-    interfaces -->|contains| iface_session[IWorkoutSessionDB]
-    
-    hsqldb -->|contains| db_helper
-    hsqldb -->|contains| db_exercise[ExerciseHSQLDB]
-    hsqldb -->|contains| db_workout[WorkoutHSQLDB]
-    hsqldb -->|contains| db_session[WorkoutSessionHSQLDB]
-    
-    test_suites -->|contains| all_tests[AllTests]
-    test_suites -->|contains| integration_suite[IntegrationTestSuite]
+    domain_tests -->|tests| domain
+    test_utils_class -->|initializes test| db_helper
+
+    %% KEY APP FLOW
+    user[User] -->|interacts with| activities
+    activities -->|delegate to| managers
+    managers -->|perform business logic on| domain
+    managers -->|persist via| persistence_mgr
+    persistence_mgr -->|stores in| database[(Database)]
 ```
 
 > For more details on implementation, refer to the codebase and [architecture.svg](architecture.svg) diagram.
