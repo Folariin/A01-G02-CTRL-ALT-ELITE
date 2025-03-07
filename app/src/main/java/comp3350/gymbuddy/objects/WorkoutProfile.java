@@ -1,5 +1,6 @@
 package comp3350.gymbuddy.objects;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -25,6 +26,20 @@ public class WorkoutProfile {
         this.workoutItems = workoutItems;
     }
 
+   public WorkoutProfile(String newTestProfile, String s) {
+       this.id = -1; // Default value before being assigned by the database
+       this.name = newTestProfile;
+
+       // Use default resource if iconPath is null or empty
+       if (s == null || s.isEmpty()) {
+           this.iconPath = "app/src/main/res/drawable/ic_default_workout.xml";
+       } else {
+           this.iconPath = s;
+       }
+
+       this.workoutItems = new ArrayList<>();
+   }
+
     public int getId() {
         return id;
     }
@@ -49,4 +64,10 @@ public class WorkoutProfile {
         return Collections.unmodifiableList(workoutItems);
     }
 
+    public void setWorkoutItems(List<WorkoutItem> workoutItems) {
+        if (workoutItems != null) {
+            this.workoutItems.clear();
+            this.workoutItems.addAll(workoutItems);
+        }
+    }
 }

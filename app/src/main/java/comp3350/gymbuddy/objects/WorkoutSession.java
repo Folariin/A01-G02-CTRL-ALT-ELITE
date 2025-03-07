@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class WorkoutSession {
-    private final int id;
+    private int id;
     private final long startTime;
     private final long endTime;
     private final List<WorkoutItem> workoutItems;
@@ -57,5 +57,13 @@ public class WorkoutSession {
 
     public WorkoutProfile getWorkoutProfile() {
         return profile;
+    }
+
+    public long getEndTime() {
+        return endTime;
+    }
+
+    public void setId(int newId) {
+        this.id = newId;
     }
 }

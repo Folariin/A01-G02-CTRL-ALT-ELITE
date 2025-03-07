@@ -1,98 +1,92 @@
 package comp3350.gymbuddy.tests.logic;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
-import org.junit.Before;
 import org.junit.Test;
 
-import java.util.ArrayList;
+import static org.junit.Assert.*;
+
 import java.util.List;
 
 import comp3350.gymbuddy.logic.managers.ExerciseManager;
 import comp3350.gymbuddy.objects.Exercise;
-import comp3350.gymbuddy.persistence.PersistenceManager;
 import comp3350.gymbuddy.persistence.interfaces.IExerciseDB;
+import comp3350.gymbuddy.persistence.PersistenceManager;
+import comp3350.gymbuddy.tests.utils.IntegrationTestBase;
 
-public class ExerciseManagerIntegrationTest {
-    private IExerciseDB exerciseStub;
+public class ExerciseManagerIntegrationTest extends IntegrationTestBase {
+    
     private ExerciseManager exerciseManager;
+    private IExerciseDB exerciseDB;
 
-    @Before
-    public void setup() {
-        // Initialize before each test
-        exerciseStub = PersistenceManager.getExerciseDB(true);
-        exerciseManager = new ExerciseManager(true);
-    }
-
-    @Test public void testGetAll(){
-        final List<Exercise> resultList;
-
-        resultList = exerciseManager.getAll();
-        assertNotNull(resultList);
-        assertFalse(resultList.isEmpty());
-        assertEquals(exerciseStub.getAll(), resultList);
+    @Override
+    protected void setUpTestSpecifics() {
+        // Use production database instance
+        this.exerciseManager = new ExerciseManager(true);
+        this.exerciseDB = PersistenceManager.getExerciseDB(true);
     }
 
     @Test
-    public void testGetExerciseByID(){
-        final Exercise result;
-        final Exercise expected;
-
-        expected = exerciseStub.getExerciseByID(0);
-        result = exerciseManager.getExerciseByID(0);
-
-        assertNotNull(result);
-        assertEquals(expected.getName(), result.getName());
-        assertEquals(expected.getID(), result.getID());
-        assertEquals(expected.getImagePath(), result.getImagePath());
-        assertEquals(expected.getTags(), result.getTags());
-        assertEquals(expected.getInstructions(), result.getInstructions());
+    public void testGetAll() {
+        // Execute
+        List<Exercise> result = exerciseManager.getAll();
+        
+        // Verify
+        assertNotNull("Exercise list should not be null", result);
+        assertEquals("Should find 2 exercises", 2, result.size());
+        
+        // Verify first exercise
+        Exercise firstExercise = result.get(0);
+        assertEquals("Exercise ID should be 1", 1, firstExercise.getID());
+        assertEquals("Exercise name should match", "Push-Up", firstExercise.getName());
+        assertFalse("Should not be time-based", firstExercise.isTimeBased());
+        assertFalse("Should not have weight", firstExercise.hasWeight());
     }
 
     @Test
-    public void testInvalidGetExerciseByID(){
-        final Exercise result;
-
-        result = exerciseManager.getExerciseByID(-1);
-        assertNull(result);
+    public void testGetExerciseByID() {
+        // Execute
+        Exercise result = exerciseManager.getExerciseByID(1);
+        
+        // Verify
+        assertNotNull("Exercise should not be null", result);
+        assertEquals("Exercise ID should be 1", 1, result.getID());
+        assertEquals("Exercise name should match", "Push-Up", result.getName());
+    }
+    
+    @Test
+    public void testGetNonExistentExercise() {
+        // Execute - try to get an exercise that doesn't exist
+        Exercise result = exerciseManager.getExerciseByID(999);
+        
+        // Verify
+        assertNull("Exercise should be null for non-existent ID", result);
     }
 
     @Test
-    public void testSearch(){
-        final List<Exercise> result;
-        final List<Exercise> expected = new ArrayList<>();
-        final String searchString;
-
-        expected.add(exerciseStub.getExerciseByID(0));
-        searchString = expected.get(0).getName();
-
-        result = exerciseManager.search(searchString);
-        assertNotNull(result);
-        assertEquals(expected.size(), result.size());
-        assertEquals(expected.get(0), result.get(0));
+    public void testSearch() {
+        // Execute - search for push-ups
+        List<Exercise> results = exerciseManager.search("Push");
+        
+        // Verify
+        assertNotNull("Search results should not be null", results);
+        assertEquals("Should find 1 exercise", 1, results.size());
+        assertEquals("Exercise name should contain search term", "Push-Up", results.get(0).getName());
+        
+        // Execute - search with no matches
+        List<Exercise> noResults = exerciseManager.search("NonExistent");
+        
+        // Verify
+        assertNotNull("Search results should not be null even when empty", noResults);
+        assertTrue("Should find no exercises", noResults.isEmpty());
     }
-
+    
     @Test
-    public void testInvalidSearch(){
-        final List<Exercise> result;
-        final String searchString = "12345";
-
-        result = exerciseManager.search(searchString);
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
-    }
-
-    @Test
-    public void testNullSearch(){
-        final List<Exercise> result;
-
-        result = exerciseManager.search(null);
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
+    public void testNullSearch() {
+        // Execute - null search should return empty list, not throw exception
+        List<Exercise> results = exerciseManager.search(null);
+        
+        // Verify
+        assertNotNull("Results should not be null for null search", results);
+        assertTrue("Results should be empty for null search", results.isEmpty());
     }
 }
 

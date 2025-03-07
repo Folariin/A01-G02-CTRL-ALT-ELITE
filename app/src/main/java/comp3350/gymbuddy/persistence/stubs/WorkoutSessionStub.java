@@ -9,6 +9,7 @@ import java.util.Random;
 import comp3350.gymbuddy.objects.WorkoutItem;
 import comp3350.gymbuddy.objects.WorkoutProfile;
 import comp3350.gymbuddy.objects.WorkoutSession;
+import comp3350.gymbuddy.persistence.exception.DBException;
 import comp3350.gymbuddy.persistence.interfaces.IWorkoutSessionDB;
 import comp3350.gymbuddy.persistence.util.WorkoutItemGenerator;
 
@@ -50,6 +51,60 @@ public class WorkoutSessionStub implements IWorkoutSessionDB {
         }
 
         return result;
+    }
+
+ @Override
+ public void saveWorkoutSession(WorkoutSession session) throws DBException {
+     try {
+         if (session == null) {
+             throw new DBException("Cannot save null workout session");
+         }
+
+         // Check if this is a new session or an existing one
+         if (session.getId() <= 0) {
+             // New session: assign an ID and add to list
+             session.setId(nextId++);
+             sessions.add(session);
+         } else {
+             // Existing session: find and update
+             boolean found = false;
+             for (int i = 0; i < sessions.size(); i++) {
+                 if (sessions.get(i).getId() == session.getId()) {
+                     sessions.set(i, session);
+                     found = true;
+                     break;
+                 }
+             }
+
+             if (!found) {
+                 throw new DBException("Session with ID " + session.getId() + " not found");
+             }
+         }
+     } catch (Exception e) {
+         if (e instanceof DBException) {
+             throw (DBException) e;
+         }
+         throw new DBException("Failed to save workout session: " + e.getMessage());
+     }
+ }
+
+    @Override
+    public List<WorkoutSession> search(String searchString) throws DBException {
+        List<WorkoutSession> results = new ArrayList<>();
+        
+        if (searchString == null || searchString.isEmpty()) {
+            return results;
+        }
+        
+        // Simple implementation - search session by string representation
+        for (WorkoutSession session : sessions) {  // Changed from workoutSessions to sessions
+            String sessionString = session.toString().toLowerCase();
+            if (sessionString.contains(searchString.toLowerCase())) {
+                results.add(session);
+            }
+        }
+        
+        return results;
     }
 
     private WorkoutSession createWorkoutSession() {

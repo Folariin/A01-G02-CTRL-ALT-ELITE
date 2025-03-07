@@ -22,9 +22,7 @@ import comp3350.gymbuddy.persistence.exception.DBException;
 public class HSQLDBHelper implements AutoCloseable {
     // Singleton instance
     private static HSQLDBHelper instance;
-    
-    // DB configuration
-    private String connectionString;
+
     private String username;
     private String password;
     private Properties dbOptions;
@@ -75,7 +73,8 @@ public class HSQLDBHelper implements AutoCloseable {
             is.close();
             
             // Load connection properties
-            connectionString = props.getProperty("db.connection_string", "jdbc:hsqldb:file:data/mydb;shutdown=true");
+            // DB configuration
+            String connectionString = props.getProperty("db.connection_string", "jdbc:hsqldb:file:data/mydb;shutdown=true");
             username = props.getProperty("db.username", "SA");
             password = props.getProperty("db.password", "");
             
@@ -141,9 +140,9 @@ public class HSQLDBHelper implements AutoCloseable {
         }
     }
     
-    private void runScript(String filepath) throws DBException {
+    private void runScript() throws DBException {
         try (Statement stmt = connection.createStatement();
-             InputStream is = context.getAssets().open(filepath);
+             InputStream is = context.getAssets().open("db/Project.script");
              BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
 
             StringBuilder sql = new StringBuilder();
@@ -158,14 +157,14 @@ public class HSQLDBHelper implements AutoCloseable {
                 }
             }
         } catch (IOException | SQLException e) {
-            throw new DBException("Failed to run script '" + filepath + "'."+e.getMessage());
+            throw new DBException("Failed to run script '" + "db/Project.script" + "'."+e.getMessage());
         }
     }
 
     private void initializeDatabase() throws DBException {
         try {
             // Create SQL tables
-            runScript("db/Project.script");
+            runScript();
 
             initialized = true;
         } catch (DBException e) {
