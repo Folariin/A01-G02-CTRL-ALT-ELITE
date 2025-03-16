@@ -5,9 +5,11 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import comp3350.gymbuddy.logic.managers.WorkoutManager;
+import comp3350.gymbuddy.objects.WorkoutItem;
 import comp3350.gymbuddy.objects.WorkoutProfile;
 import comp3350.gymbuddy.persistence.PersistenceManager;
 import comp3350.gymbuddy.persistence.interfaces.IWorkoutDB;
@@ -40,14 +42,21 @@ public class WorkoutManagerTest {
         List<WorkoutProfile> workoutProfiles;
         int beforeSize = workoutStub.getAll().size();
 
-        WorkoutProfile newProfile = new WorkoutProfile("Test Profile", "path", null);
+        List<WorkoutItem> workoutItems = new ArrayList<>();
+        workoutItems.add(new WorkoutItem(null, 0, 0, 0, 0));
+        WorkoutProfile newProfile = new WorkoutProfile("Test Profile", "path", workoutItems);
 
         workoutManager.saveWorkout(newProfile);
 
         workoutProfiles = workoutStub.getAll();
 
         assertTrue(workoutStub.getAll().size() > beforeSize);
-        assertEquals(workoutProfiles.get(workoutProfiles.size()-1), newProfile);
+
+        WorkoutProfile savedProfile = workoutProfiles.get(workoutProfiles.size()-1);
+
+        assertEquals(savedProfile.getName(), newProfile.getName());
+        assertEquals(savedProfile.getIconPath(), newProfile.getIconPath());
+        assertEquals(savedProfile.getWorkoutItems(), newProfile.getWorkoutItems());
     }
 
     @Test
