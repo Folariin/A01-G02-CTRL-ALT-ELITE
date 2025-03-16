@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.hsqldb)
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
     implementation(libs.hsqldb)
+    implementation(libs.androidx.legacy.support.v4)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.mockito.core)
     androidTestImplementation(libs.ext.junit)

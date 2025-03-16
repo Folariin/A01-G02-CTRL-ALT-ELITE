@@ -17,7 +17,7 @@ import comp3350.gymbuddy.objects.WorkoutProfile;
  * and workout items. It ensures that input fields such as name, sets, reps, weight, and time
  * meet the required constraints before constructing the corresponding objects.
  */
-public class InputValidator {
+public class WorkoutInputValidator {
     /**
      * Creates a new {@code WorkoutProfile} after validating the provided inputs.
      *

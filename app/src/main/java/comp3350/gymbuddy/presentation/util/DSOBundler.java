@@ -4,7 +4,12 @@ import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import comp3350.gymbuddy.logic.managers.ExerciseManager;
+import comp3350.gymbuddy.objects.Exercise;
+import comp3350.gymbuddy.objects.Tag;
 import comp3350.gymbuddy.objects.WorkoutItem;
 public class DSOBundler {
     /**
@@ -61,6 +66,59 @@ public class DSOBundler {
             var exercise = exerciseManager.getExerciseByID(exerciseId);
 
             result = new WorkoutItem(exercise, sets, reps, weight, time);
+        }
+
+        return result;
+    }
+
+    public Bundle bundleExercise(Exercise exercise){
+        Bundle result = null;
+
+        if(exercise != null){
+            result = new Bundle();
+            result.putString("name", exercise.getName());
+
+            List<Tag> tagList = exercise.getTags();
+            result.putInt("tagCount", tagList.size());
+
+            for(int i=0; i<tagList.size(); i++){
+                result.putString("tagName" + i, tagList.get(i).getName());
+            }
+
+            result.putString("instructions", exercise.getInstructions());
+            result.putString("imagePath", exercise.getImagePath());
+            result.putBoolean("isTimeBased", exercise.isTimeBased());
+            result.putBoolean("hasWeight", exercise.hasWeight());
+            result.putBoolean("isCustom", exercise.isCustom());
+        }
+
+        return result;
+    }
+
+    public Exercise unbundleExercise(Bundle bundle){
+        Exercise result = null;
+
+        if(bundle != null){
+            ExerciseManager exerciseManager = new ExerciseManager(true);
+            String name = bundle.getString("name");
+
+            List<Tag> tagList = new ArrayList<>();
+            int tagCount = bundle.getInt("tagCount");
+
+            for(int i=0; i<tagCount; i++){
+                String tagName = bundle.getString("tagName" + i);
+
+                tagList.add(exerciseManager.getExerciseTagByName(tagName));
+            }
+
+            String instructions = bundle.getString("instructions");
+            String imagePath = bundle.getString("imagePath");
+            boolean isTimeBased = bundle.getBoolean("isTimeBased");
+            boolean hasWeight = bundle.getBoolean("hasWeight");
+            boolean isCustom = bundle.getBoolean("isCustom");
+
+            result = new Exercise(-1, name, tagList, instructions, imagePath, isTimeBased, hasWeight);
+            result.setCustom(isCustom);
         }
 
         return result;

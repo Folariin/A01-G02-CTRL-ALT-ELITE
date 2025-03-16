@@ -18,7 +18,7 @@ import java.util.List;
 import comp3350.gymbuddy.R;
 import comp3350.gymbuddy.databinding.ActivityWorkoutBuilderBinding;
 import comp3350.gymbuddy.logic.managers.WorkoutManager;
-import comp3350.gymbuddy.logic.InputValidator;
+import comp3350.gymbuddy.logic.WorkoutInputValidator;
 import comp3350.gymbuddy.logic.exception.InvalidInputException;
 import comp3350.gymbuddy.logic.exception.InvalidNameException;
 import comp3350.gymbuddy.objects.WorkoutItem;
@@ -80,7 +80,7 @@ public class WorkoutBuilderActivity extends BaseActivity {
         try {
             String name = binding.edtWorkoutName.getText().toString();
 
-            var inputValidator = new InputValidator();
+            var inputValidator = new WorkoutInputValidator();
             workoutProfile = inputValidator.newWorkoutProfile(name, selectedIconPath, workoutItems);
 
             // Report invalid input.

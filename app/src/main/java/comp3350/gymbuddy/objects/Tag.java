@@ -10,7 +10,7 @@ package comp3350.gymbuddy.objects;
          * Enum to define the different types of tags.
          */
         public enum TagType {
-            DIFFICULTY, MUSCLE_GROUP, EXERCISE_TYPE, EQUIPMENT
+            DIFFICULTY, MUSCLE_GROUP, EXERCISE_TYPE, EQUIPMENT, MISC
         }
 
         private final TagType type; // The type of the tag

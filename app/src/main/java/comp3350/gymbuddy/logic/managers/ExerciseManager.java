@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import comp3350.gymbuddy.objects.Exercise;
+import comp3350.gymbuddy.objects.Tag;
 import comp3350.gymbuddy.persistence.PersistenceManager;
 import comp3350.gymbuddy.persistence.interfaces.IExerciseDB;
 
@@ -43,5 +44,25 @@ public class ExerciseManager {
         }
 
         return results;
+    }
+
+    public List<Tag> getAllExerciseTags(){
+        return Collections.unmodifiableList(exerciseDB.getAllTags());
+    }
+
+    public Tag getExerciseTagByName(String name){
+        Tag result = null;
+
+        if(name != null){
+            List<Tag> tagList = getAllExerciseTags();
+
+            for(int i=0; i<tagList.size() && result == null; i++){
+                if(tagList.get(i).getName().equalsIgnoreCase(name)){
+                    result = tagList.get(i);
+                }
+            }
+        }
+
+        return result;
     }
 }

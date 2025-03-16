@@ -11,7 +11,7 @@ import androidx.fragment.app.DialogFragment;
 
 import comp3350.gymbuddy.databinding.DialogAddWorkoutItemBinding;
 import comp3350.gymbuddy.logic.managers.ExerciseManager;
-import comp3350.gymbuddy.logic.InputValidator;
+import comp3350.gymbuddy.logic.WorkoutInputValidator;
 import comp3350.gymbuddy.logic.exception.InvalidRepsException;
 import comp3350.gymbuddy.logic.exception.InvalidSetsException;
 import comp3350.gymbuddy.logic.exception.InvalidTimeException;
@@ -109,7 +109,7 @@ public class AddExerciseDialogFragment extends DialogFragment {
             String time = binding.edtTime.getText().toString();
 
             // Create the workout item.
-            var inputValidator = new InputValidator();
+            var inputValidator = new WorkoutInputValidator();
             workoutItem = inputValidator.newWorkoutItem(
                     selectedExercise,
                     sets,

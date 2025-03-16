@@ -21,7 +21,7 @@ public class Exercise {
         this.imagePath = imagePath;
         this.isTimeBased = isTimeBased;
         this.hasWeight = hasWeight;
-        this.isCustom=false;
+        this.isCustom = false;
     }
 
     public int getID(){

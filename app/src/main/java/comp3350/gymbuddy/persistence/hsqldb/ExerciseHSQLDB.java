@@ -124,6 +124,14 @@ public class ExerciseHSQLDB implements IExerciseDB {
     }
 
 
+    /**
+     * Returns a list of all pre-defined tags for exercises.
+     * @return A List of all existing Tag objects.
+     */
+    public List<Tag> getAllTags() throws DBException{
+        return null;
+    }
+
 
     /**
      * Extracts exercise data from a ResultSet and constructs an Exercise object.

@@ -88,6 +88,14 @@ public class ExerciseStub implements IExerciseDB {
     }
 
     /**
+     * Returns a list of all pre-defined tags for exercises.
+     * @return A List of all existing Tag objects.
+     */
+    public List<Tag> getAllTags() throws DBException{
+        return tags;
+    }
+
+    /**
      * Creates a list of pre-defined tags for exercises.
      * @return A list of tag objects.
      */
@@ -116,6 +124,9 @@ public class ExerciseStub implements IExerciseDB {
         tags.add(new Tag(Tag.TagType.EQUIPMENT, "No Equipment", "#1E3A8A", "#E0F2FE"));
         tags.add(new Tag(Tag.TagType.EQUIPMENT, "Dumbbells", "#BE185D", "#FCE7F3"));
         tags.add(new Tag(Tag.TagType.EQUIPMENT, "Resistance Bands", "#D97706", "#FEF3C7"));
+
+        // Misc
+        tags.add(new Tag(Tag.TagType.MISC, "Custom", "#FFFFFF", "#737373"));
 
         return tags;
     }
