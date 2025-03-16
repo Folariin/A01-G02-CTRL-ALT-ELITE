@@ -6,6 +6,7 @@ import java.util.List;
 
 import comp3350.gymbuddy.objects.Exercise;
 import comp3350.gymbuddy.objects.Tag;
+import comp3350.gymbuddy.persistence.exception.DBException;
 import comp3350.gymbuddy.persistence.interfaces.IExerciseDB;
 
 public class ExerciseStub implements IExerciseDB {
@@ -31,6 +32,40 @@ public class ExerciseStub implements IExerciseDB {
     public List<Exercise> getAll() {
         return Collections.unmodifiableList(exercises);
     }
+
+    @Override
+    public void insertExercise(Exercise exercise) throws DBException {
+        // Find the next available ID
+        int newId = 1; // Default to 1 if no exercises exist
+        if (!exercises.isEmpty()) {
+            newId = exercises.get(exercises.size() - 1).getID() + 1;
+        }
+
+        // Create a new exercise with the assigned ID
+        Exercise newExercise = new Exercise(newId, exercise.getName(), exercise.getTags(),
+                exercise.getInstructions(), exercise.getImagePath(),
+                exercise.isTimeBased(), exercise.hasWeight());
+
+        // Set isCustom to true using the setter
+        newExercise.setCustom(true);
+
+        // Add the new exercise to the list
+        exercises.add(newExercise);
+    }
+
+    @Override
+    public void deleteExercise(Exercise exercise) throws DBException {
+        if (!exercise.isCustom()) {
+            throw new DBException("Cannot delete a default exercise.");
+        }
+
+        if (!exercises.remove(exercise)) {
+            throw new DBException("Exercise not found.");
+        }
+    }
+
+
+
 
     /**
      * Retrieves an exercise by its ID.

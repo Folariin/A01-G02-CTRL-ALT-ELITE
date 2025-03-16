@@ -11,6 +11,8 @@ public class Exercise {
     private final boolean isTimeBased;
     private final boolean hasWeight;
 
+    private boolean isCustom;
+
     public Exercise(int id, String name, List<Tag> tags, String instructions, String imagePath, boolean isTimeBased, boolean hasWeight) {
         this.id = id;
         this.name = name;
@@ -19,6 +21,7 @@ public class Exercise {
         this.imagePath = imagePath;
         this.isTimeBased = isTimeBased;
         this.hasWeight = hasWeight;
+        this.isCustom=false;
     }
 
     public int getID(){
@@ -48,4 +51,14 @@ public class Exercise {
     public boolean hasWeight() {
         return hasWeight;
     }
+
+    public void setCustom(boolean isCustom) {
+        this.isCustom = isCustom;
+    }
+
+    // Getter for isCustom
+    public boolean isCustom() {
+        return isCustom;
+    }
+
 }

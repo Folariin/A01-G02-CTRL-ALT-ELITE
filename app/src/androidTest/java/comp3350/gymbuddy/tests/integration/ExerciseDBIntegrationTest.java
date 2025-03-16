@@ -59,4 +59,79 @@ public class ExerciseDBIntegrationTest extends DBIntegrationTestHelper {
             fail("Database exception: " + e.getMessage());
         }
     }
+
+    @Test
+    public void testInsertCustomExercise() {
+        IExerciseDB exerciseDB = new ExerciseHSQLDB();
+
+        try {
+            Exercise newExercise = new Exercise(0, "Test Exercise", null, "Test instructions", null, false, false);
+            newExercise.setCustom(true); // Mark as custom
+
+            exerciseDB.insertExercise(newExercise);
+
+            // Check if it exists in the DB
+            List<Exercise> exercises = exerciseDB.getAll();
+            boolean found = exercises.stream().anyMatch(e -> "Test Exercise".equals(e.getName()) && e.isCustom());
+
+            assertTrue("Custom exercise should be inserted", found);
+
+        } catch (DBException e) {
+            fail("Database exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    public void testDeleteCustomExercise() {
+        IExerciseDB exerciseDB = new ExerciseHSQLDB();
+
+        try {
+            // Insert a test exercise first
+            Exercise newExercise = new Exercise(0, "To Be Deleted", null, "Delete me", null, false, false);
+            newExercise.setCustom(true);
+            exerciseDB.insertExercise(newExercise);
+
+            // Get the inserted exercise from DB
+            List<Exercise> exercises = exerciseDB.getAll();
+            Exercise toDelete = exercises.stream().filter(e -> "To Be Deleted".equals(e.getName())).findFirst().orElse(null);
+
+            assertNotNull("Custom exercise to delete should exist", toDelete);
+
+            // Attempt to delete
+            exerciseDB.deleteExercise(toDelete);
+
+            // Verify deletion
+            exercises = exerciseDB.getAll();
+            boolean exists = exercises.stream().anyMatch(e -> "To Be Deleted".equals(e.getName()));
+
+            assertFalse("Exercise should be deleted", exists);
+
+        } catch (DBException e) {
+            fail("Database exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    public void testCannotDeleteDefaultExercise() {
+        IExerciseDB exerciseDB = new ExerciseHSQLDB();
+
+        try {
+            // Get a default exercise (first in DB)
+            List<Exercise> exercises = exerciseDB.getAll();
+            Exercise defaultExercise = exercises.stream().filter(e -> !e.isCustom()).findFirst().orElse(null);
+
+            assertNotNull("There should be at least one default exercise", defaultExercise);
+
+            // Try to delete it
+            try {
+                exerciseDB.deleteExercise(defaultExercise);
+                fail("Should not be able to delete a default exercise!");
+            } catch (DBException e) {
+                // Expected exception, meaning test passes
+            }
+
+        } catch (DBException e) {
+            fail("Database exception: " + e.getMessage());
+        }
+    }
 }

@@ -15,6 +15,14 @@ public class ExerciseManager {
         exerciseDB = PersistenceManager.getExerciseDB(forProduction);
     }
 
+    public void insertExercise(Exercise exercise){
+        exerciseDB.insertExercise(exercise);
+    }
+
+    public void deleteExercise(Exercise exercise){
+        exerciseDB.deleteExercise(exercise);
+    }
+
     public List<Exercise> getAll() {
         return Collections.unmodifiableList(exerciseDB.getAll());
     }

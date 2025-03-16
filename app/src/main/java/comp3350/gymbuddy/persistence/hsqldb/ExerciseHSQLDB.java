@@ -44,6 +44,57 @@ public class ExerciseHSQLDB implements IExerciseDB {
 
         return exercises;
     }
+    @Override
+    public void insertExercise(Exercise exercise) throws DBException {
+        try (Connection conn = HSQLDBHelper.getConnection();
+             PreparedStatement idStmt = conn.prepareStatement("SELECT MAX(exercise_id) FROM PUBLIC.exercise");
+             ResultSet rs = idStmt.executeQuery()) {
+
+            int newId = 1;
+            if (rs.next() && rs.getInt(1) > 0) {
+                newId = rs.getInt(1) + 1; // Get the next available ID
+            }
+
+            exercise.setCustom(true);
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "INSERT INTO PUBLIC.exercise (exercise_id, name, instructions, image_path, is_time_based, has_weight, isCustom) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
+
+                ps.setInt(1, newId);
+                ps.setString(2, exercise.getName());
+                ps.setString(3, exercise.getInstructions());
+                ps.setString(4, exercise.getImagePath());
+                ps.setBoolean(5, exercise.isTimeBased());
+                ps.setBoolean(6, exercise.hasWeight());
+                ps.setBoolean(7, exercise.isCustom()); // New exercises are always custom
+
+                ps.executeUpdate();
+            }
+
+        } catch (SQLException e) {
+            throw new DBException("Error inserting custom exercise");
+        }
+    }
+
+    @Override
+    public void deleteExercise(Exercise exercise) throws DBException {
+        // Ensure only custom exercises can be deleted
+        if (!exercise.isCustom()) {
+            throw new DBException("Cannot delete a default exercise.");
+        }
+
+        try (Connection conn = HSQLDBHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement("DELETE FROM PUBLIC.exercise WHERE exercise_id = ?")) {
+
+            ps.setInt(1, exercise.getID());
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new DBException("Error deleting exercise");
+        }
+    }
+
+
 
     /**
      * Retrieves a specific exercise by its ID.
@@ -71,6 +122,8 @@ public class ExerciseHSQLDB implements IExerciseDB {
 
         return exercise;
     }
+
+
 
     /**
      * Extracts exercise data from a ResultSet and constructs an Exercise object.

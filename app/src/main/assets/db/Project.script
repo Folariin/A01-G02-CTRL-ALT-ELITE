@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS PUBLIC.exercise (
     instructions VARCHAR(1000) NOT NULL,
     image_path VARCHAR(255),
     is_time_based BOOLEAN NOT NULL,
-    has_weight BOOLEAN NOT NULL
+    has_weight BOOLEAN NOT NULL,
+    isCustom BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 -- Tags table for categorizing exercises with colors for UI display
